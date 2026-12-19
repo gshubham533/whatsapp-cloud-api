@@ -38,6 +38,7 @@ wa = WhatsApp(
     business_account_id=os.environ.get("WA_BUSINESS_ACCOUNT_ID"),
     conversation_store=InMemoryStore(),
     enforce_window=True,  # free-form sends outside 24h come back to Claude as fixable errors
+    unknown_window="block",  # no recorded inbound message = treat the window as closed
 )
 TOOLS = wa.as_tools(format="anthropic")
 history = defaultdict(list)  # wa_id -> Claude messages

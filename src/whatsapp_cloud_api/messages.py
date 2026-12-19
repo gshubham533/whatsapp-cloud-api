@@ -280,6 +280,42 @@ class TemplateButton(_Model):
         return {"type": "button", "sub_type": self.sub_type, "index": str(self.index), "parameters": [param]}
 
 
+TemplateParams = Optional[Union[List[str], Dict[str, str]]]
+
+
+def _body_component(params: TemplateParams) -> Optional[Dict[str, Any]]:
+    if not params:
+        return None
+    if isinstance(params, dict):
+        values = [{"type": "text", "parameter_name": k, "text": v} for k, v in params.items()]
+    else:
+        values = [{"type": "text", "text": v} for v in params]
+    return {"type": "body", "parameters": values}
+
+
+class TemplateCard(_Model):
+    """One card of a carousel template. Cards are sent in the template's order."""
+
+    header: TemplateHeader = Field(description="Every card needs its image or video: {type: image|video, id_or_url}.")
+    body_params: TemplateParams = Field(default=None, description="Values for this card's body variables, if it has any.")
+    buttons: Optional[List[TemplateButton]] = Field(default=None, description="Values for this card's buttons that need them.")
+
+    @field_validator("header")
+    @classmethod
+    def _media_header(cls, v: TemplateHeader) -> TemplateHeader:
+        if v.type not in ("image", "video"):
+            raise ValueError("a carousel card header must be an image or a video")
+        return v
+
+    def to_api(self, index: int) -> Dict[str, Any]:
+        comps: List[Dict[str, Any]] = [self.header.to_component()]
+        body = _body_component(self.body_params)
+        if body:
+            comps.append(body)
+        comps.extend(b.to_component() for b in self.buttons or [])
+        return {"card_index": index, "components": comps}
+
+
 class TemplateMessage(_Message):
     """A pre-approved template. The ONLY kind allowed outside the 24-hour customer service window
     (e.g. to start a conversation, send reminders or notifications). Templates may be billed."""
@@ -287,12 +323,18 @@ class TemplateMessage(_Message):
     type: Literal["template"] = "template"
     name: str = Field(min_length=1, description="Approved template name.")
     language: str = Field(default="en_US", description="Template language code, e.g. en_US, hi, pt_BR.")
-    body_params: Optional[Union[List[str], Dict[str, str]]] = Field(
+    body_params: TemplateParams = Field(
         default=None,
         description="Values for body variables: a list for positional {{1}}, {{2}}..., or an object for named variables.",
     )
     header: Optional[TemplateHeader] = None
     buttons: Optional[List[TemplateButton]] = None
+    cards: Optional[List[TemplateCard]] = Field(
+        default=None,
+        min_length=1,
+        max_length=10,
+        description="Carousel templates only: one entry per card, in the template's order. Each card needs a header image or video.",
+    )
     components: Optional[List[Dict[str, Any]]] = Field(
         default=None,
         description="Advanced: raw Graph API template components, appended after the ones built from the fields above.",
@@ -302,14 +344,13 @@ class TemplateMessage(_Message):
         comps: List[Dict[str, Any]] = []
         if self.header:
             comps.append(self.header.to_component())
-        if self.body_params:
-            if isinstance(self.body_params, dict):
-                params = [{"type": "text", "parameter_name": k, "text": v} for k, v in self.body_params.items()]
-            else:
-                params = [{"type": "text", "text": v} for v in self.body_params]
-            comps.append({"type": "body", "parameters": params})
+        body = _body_component(self.body_params)
+        if body:
+            comps.append(body)
         for b in self.buttons or []:
             comps.append(b.to_component())
+        if self.cards:
+            comps.append({"type": "carousel", "cards": [c.to_api(i) for i, c in enumerate(self.cards)]})
         comps.extend(self.components or [])
         return comps
 

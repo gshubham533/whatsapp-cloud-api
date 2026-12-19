@@ -128,17 +128,37 @@ def summarize_template(t: Dict[str, Any]) -> Dict[str, Any]:
             summary["body_variables"] = _VAR_RE.findall(text)
             summary["body_preview"] = text if len(text) <= 200 else text[:197] + "..."
         elif ctype == "BUTTONS":
-            for i, b in enumerate(comp.get("buttons") or []):
-                btype = (b.get("type") or "").upper()
-                summary["buttons"].append(
-                    {
-                        "index": i,
-                        "type": btype,
-                        "text": b.get("text"),
-                        "needs_value": btype == "COPY_CODE" or bool(_VAR_RE.search(b.get("url") or "")),
-                    }
-                )
+            summary["buttons"] = _summarize_buttons(comp)
+        elif ctype == "CAROUSEL":
+            cards = []
+            for card in comp.get("cards") or []:
+                c: Dict[str, Any] = {"header": None, "body_variables": [], "buttons": []}
+                for cc in card.get("components") or []:
+                    cctype = (cc.get("type") or "").upper()
+                    if cctype == "HEADER":
+                        c["header"] = (cc.get("format") or "IMAGE").upper()
+                    elif cctype == "BODY":
+                        c["body_variables"] = _VAR_RE.findall(cc.get("text") or "")
+                    elif cctype == "BUTTONS":
+                        c["buttons"] = _summarize_buttons(cc)
+                cards.append(c)
+            summary["carousel_cards"] = cards
     return summary
+
+
+def _summarize_buttons(comp: Dict[str, Any]) -> List[Dict[str, Any]]:
+    out = []
+    for i, b in enumerate(comp.get("buttons") or []):
+        btype = (b.get("type") or "").upper()
+        out.append(
+            {
+                "index": i,
+                "type": btype,
+                "text": b.get("text"),
+                "needs_value": btype == "COPY_CODE" or bool(_VAR_RE.search(b.get("url") or "")),
+            }
+        )
+    return out
 
 
 def describe_catalog(catalog: List[Dict[str, Any]], max_templates: int = 30) -> str:
@@ -157,6 +177,20 @@ def describe_catalog(catalog: List[Dict[str, Any]], max_templates: int = 30) -> 
         btn = [f"#{b['index']} {b['type'].lower()}" for b in s.get("buttons", []) if b.get("needs_value")]
         if btn:
             bits.append("buttons needing values: " + ", ".join(btn))
+        cards = s.get("carousel_cards")
+        if cards:
+            kinds = sorted({(c.get("header") or "IMAGE").lower() for c in cards})
+            card_bits = [f"carousel of {len(cards)} cards: pass 'cards' with exactly {len(cards)} entries in order, each with header {{type: {'|'.join(kinds)}, id_or_url}}"]
+            for i, c in enumerate(cards):
+                extra = []
+                if c.get("body_variables"):
+                    extra.append(f"body_params {', '.join(c['body_variables'])}")
+                cb = [f"#{b['index']} {b['type'].lower()}" for b in c.get("buttons", []) if b.get("needs_value")]
+                if cb:
+                    extra.append("buttons " + ", ".join(cb))
+                if extra:
+                    card_bits.append(f"card {i}: " + "; ".join(extra))
+            bits.append(" / ".join(card_bits))
         if s.get("body_preview"):
             bits.append(f'text: "{s["body_preview"]}"')
         lines.append("- " + "; ".join(bits))

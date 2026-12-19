@@ -197,8 +197,10 @@ class WhatsApp:
         body_params: Optional[Union[List[str], Dict[str, str]]] = None,
         header: Optional[Dict[str, Any]] = None,
         buttons: Optional[List[Dict[str, Any]]] = None,
+        cards: Optional[List[Dict[str, Any]]] = None,
         reply_to_message_id: Optional[str] = None,
     ) -> requests.Response:
+        """``cards`` is for carousel templates: one ``{"header", "body_params"?, "buttons"?}`` per card, in order."""
         return self.send(
             to,
             TemplateMessage(
@@ -208,6 +210,7 @@ class WhatsApp:
                 body_params=body_params,
                 header=header,  # type: ignore[arg-type]
                 buttons=buttons,  # type: ignore[arg-type]
+                cards=cards,  # type: ignore[arg-type]
                 reply_to_message_id=reply_to_message_id,
             ),
         )

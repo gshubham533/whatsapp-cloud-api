@@ -204,3 +204,36 @@ def test_legacy_message_data_builder():
 
 def test_model_classes_importable_from_package():
     assert ButtonsMessage and DocumentMessage and ImageMessage
+
+
+# ------------------------------------------------------------------ carousel
+
+
+def test_carousel_template_payload():
+    t = payload({
+        "type": "template", "name": "summer_recipes",
+        "cards": [
+            {"header": {"type": "image", "id_or_url": "https://x/1.jpg"}},
+            {"header": {"type": "video", "id_or_url": "VID"}, "body_params": ["20%"], "buttons": [{"index": 0, "sub_type": "quick_reply", "value": "c2"}]},
+        ],
+    })["template"]
+    assert t["components"] == [{
+        "type": "carousel",
+        "cards": [
+            {"card_index": 0, "components": [{"type": "header", "parameters": [{"type": "image", "image": {"link": "https://x/1.jpg"}}]}]},
+            {"card_index": 1, "components": [
+                {"type": "header", "parameters": [{"type": "video", "video": {"id": "VID"}}]},
+                {"type": "body", "parameters": [{"type": "text", "text": "20%"}]},
+                {"type": "button", "sub_type": "quick_reply", "index": "0", "parameters": [{"type": "payload", "payload": "c2"}]},
+            ]},
+        ],
+    }]
+
+
+def test_carousel_card_header_must_be_media():
+    msg = _err({"type": "template", "name": "x", "cards": [{"header": {"type": "text", "text": "hi"}}]})
+    assert "cards[0].header" in msg and "image or a video" in msg
+
+
+def test_carousel_card_needs_header():
+    assert "cards[0].header" in _err({"type": "template", "name": "x", "cards": [{"body_params": ["a"]}]})

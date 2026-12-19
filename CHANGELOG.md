@@ -9,6 +9,7 @@
 - Media: `upload_media_file`, `get_media_info`, `download_media`, `download_media_to` and `delete_media`.
 - Business management: `list_templates`, `get_template`, `create_template`, `delete_template`, `upload_template_media`, `get_business_profile`, `update_business_profile`, `list_phone_numbers` and `get_phone_number`.
 - AI agent support: `as_tools()` (Anthropic and OpenAI formats), `handle_tool_call()`, `template_catalog()`, `IncomingMessage.to_llm_content()`, and 24-hour window tracking (`record_inbound`, `conversation_window`, `enforce_window`, and pluggable `ConversationStore`).
+- Carousel templates: `TemplateMessage.cards` / `send_template_message(cards=...)`, and carousel cards described in the template catalog for agents.
 - Typed exceptions (`WhatsAppAPIError`, `MessageValidationError`, `WindowClosedError`, `WebhookSignatureError`), an opt-in `raise_on_error=True`, a shared `requests.Session`, and request timeouts.
 - Test suite and examples (Flask, FastAPI, Claude agent loop).
 

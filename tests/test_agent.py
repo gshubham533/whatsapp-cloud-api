@@ -24,6 +24,16 @@ TEMPLATES = {
             "parameter_format": "NAMED",
             "components": [{"type": "BODY", "text": "Namaste {{first_name}}!"}],
         },
+        {
+            "name": "recipes_carousel", "language": "en_US", "category": "MARKETING", "status": "APPROVED", "id": "T3",
+            "components": [
+                {"type": "BODY", "text": "Fresh summer recipes."},
+                {"type": "CAROUSEL", "cards": [
+                    {"components": [{"type": "HEADER", "format": "IMAGE"}, {"type": "BODY", "text": "Sheet pan dinner"}, {"type": "BUTTONS", "buttons": [{"type": "URL", "text": "Get recipe", "url": "https://r.example/a"}]}]},
+                    {"components": [{"type": "HEADER", "format": "IMAGE"}, {"type": "BODY", "text": "Salad {{1}}"}, {"type": "BUTTONS", "buttons": [{"type": "URL", "text": "Get recipe", "url": "https://r.example/{{1}}"}]}]},
+                ]},
+            ],
+        },
     ]
 }
 
@@ -36,6 +46,14 @@ def _walk(node):
     elif isinstance(node, list):
         for v in node:
             yield from _walk(v)
+
+
+def test_summarize_carousel_template():
+    s = summarize_template(TEMPLATES["data"][2])
+    cards = s["carousel_cards"]
+    assert len(cards) == 2 and cards[0]["header"] == "IMAGE"
+    assert cards[1]["body_variables"] == ["1"] and cards[1]["buttons"][0]["needs_value"] is True
+    assert cards[0]["buttons"][0]["needs_value"] is False
 
 
 def test_summarize_template():
@@ -66,6 +84,8 @@ def test_as_tools_anthropic_schema_is_self_contained_and_has_limits():
     assert "24-hour" in tool["description"]
     assert "order_update (en_US, UTILITY)" in tool["description"]
     assert "body_params named: first_name" in tool["description"]
+    assert "carousel of 2 cards: pass 'cards' with exactly 2 entries" in tool["description"]
+    assert "card 1: body_params 1; buttons #0 url" in tool["description"]
 
 
 def test_as_tools_openai_format_and_window_tool():

@@ -123,6 +123,18 @@ wa.send_template_message(
 )
 ```
 
+Carousel templates take one entry per card, in the template's order:
+
+```python
+wa.send_template_message(
+    to, "summer_recipes",
+    cards=[
+        {"header": {"type": "image", "id_or_url": "https://example.com/1.jpg"}},
+        {"header": {"type": "image", "id_or_url": "https://example.com/2.jpg"}, "body_params": ["20% off"]},
+    ],
+)
+```
+
 Raw Graph API `components` can still be passed as the fourth argument.
 
 ## Receiving messages (webhooks)
@@ -184,7 +196,9 @@ The library does not call an LLM itself. It gives your agent what it needs to us
 
 1. **One tool with a complete schema.** `wa.as_tools()` returns a `send_whatsapp_message` tool. Its input is a union of every message type, with WhatsApp's limits written into the schema and guidance on which type to pick. If `business_account_id` is set, it also lists your approved templates with their variables.
 2. **Errors the model can fix.** `wa.handle_tool_call(name, input)` never raises for expected failures. It returns `{"ok": False, "error": "buttons[0].title: ... (got 25)"}`, so the model can correct its input and retry.
-3. **The 24-hour rule.** Call `wa.record_inbound(payload)` on every webhook to track each user's window. With `enforce_window=True`, a free-form message to a user whose window has closed is refused with a hint to use a template. A `get_conversation_window` tool is added automatically when a conversation store is configured.
+3. **The 24-hour rule.** A successful send response only means Meta *accepted* the message. A free-form message sent outside the user's 24-hour window is accepted and then silently dropped; the failure only shows up later as a `failed` status on the webhook (error 131047). For agents, use `enforce_window=True, unknown_window="block"`, so the library refuses those sends up front and tells the model to use a template instead.
+
+   Call `wa.record_inbound(payload)` on every webhook to track each user's window. With `enforce_window=True`, a free-form message to a user whose window has closed is refused with a hint to use a template. A `get_conversation_window` tool is added automatically when a conversation store is configured.
 4. **Incoming messages as LLM input.** `msg.to_llm_content(wa, include_media=True)` returns content blocks: text, readable descriptions of button and list taps, and images downloaded as base64 image blocks. Use `format="openai"` for OpenAI-style blocks.
 
 ```python
