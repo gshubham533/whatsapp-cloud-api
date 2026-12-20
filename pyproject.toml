@@ -2,25 +2,45 @@
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
-
 [project]
 name = "whatsapp-cloud-api"
-version = "0.0.4"
+version = "0.1.0"
 authors = [
   { name="Shubham Gupta", email="gshubham533@gmail.com" },
   { name="Shlok Sawant", email="shlok.sawant5595@gmail.com" },
   { name="Suyog Surve", email="suyog45work@gmail.com" },
   { name="Shashank Singh", email="shashank8208@gmail.com" },
 ]
-description = "WhatsApp Business API Python Library"
+description = "WhatsApp Cloud API Python library: typed messages, webhooks, templates, and tools for AI agents"
 readme = "README.md"
-requires-python = ">=3.7"
+license = { file = "LICENSE" }
+requires-python = ">=3.9"
+dependencies = [
+  "requests>=2.25",
+  "pydantic>=2.5",
+  "typing_extensions>=4.6",
+]
+keywords = ["whatsapp", "whatsapp-cloud-api", "whatsapp-business", "meta", "chatbot", "llm", "ai-agents", "tool-use"]
 classifiers = [
     "Programming Language :: Python :: 3",
     "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
+    "Typing :: Typed",
 ]
+
+[project.optional-dependencies]
+dev = ["pytest>=7", "responses>=0.23"]
 
 [project.urls]
 "Homepage" = "https://github.com/Circuit-Minds/whatsapp-cloud-api"
 "Bug Tracker" = "https://github.com/Circuit-Minds/whatsapp-cloud-api/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/whatsapp_cloud_api"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src/whatsapp_cloud_api", "tests", "examples", "README.md", "CHANGELOG.md", "LICENSE"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
