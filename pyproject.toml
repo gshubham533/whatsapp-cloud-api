@@ -23,6 +23,11 @@ dependencies = [
 keywords = ["whatsapp", "whatsapp-cloud-api", "whatsapp-business", "meta", "chatbot", "llm", "ai-agents", "tool-use"]
 classifiers = [
     "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
     "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
     "Typing :: Typed",
@@ -32,8 +37,9 @@ classifiers = [
 dev = ["pytest>=7", "responses>=0.23"]
 
 [project.urls]
-"Homepage" = "https://github.com/Circuit-Minds/whatsapp-cloud-api"
-"Bug Tracker" = "https://github.com/Circuit-Minds/whatsapp-cloud-api/issues"
+"Homepage" = "https://github.com/gshubham533/whatsapp-cloud-api"
+"Bug Tracker" = "https://github.com/gshubham533/whatsapp-cloud-api/issues"
+"Changelog" = "https://github.com/gshubham533/whatsapp-cloud-api/blob/main/CHANGELOG.md"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/whatsapp_cloud_api"]

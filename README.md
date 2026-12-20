@@ -1,12 +1,69 @@
-# WhatsApp Cloud API Python Module
+<div align="center">
 
-`whatsapp-cloud-api` is a Python client for Meta's WhatsApp Cloud API. It handles:
+# 💬 whatsapp-cloud-api
 
-- **Sending every message type**: text, media, location, contacts, reactions, templates, reply buttons, lists, link buttons, location requests and Flows.
-- **Receiving**: webhook verification, signature checks, and parsing into typed events.
-- **Media**: upload, download and delete.
-- **Business management**: templates, business profile, phone numbers.
-- **AI agents**: ready-made tool definitions so an LLM can choose the right message type itself, plus 24-hour-window tracking and incoming messages converted into LLM-ready content.
+**The Python client for Meta's WhatsApp Cloud API, built for AI agents.**
+
+Typed messages · Webhooks · Media · Templates · Ready-made LLM tools
+
+[![PyPI version](https://img.shields.io/pypi/v/whatsapp-cloud-api?color=25D366&logo=pypi&logoColor=white)](https://pypi.org/project/whatsapp-cloud-api/)
+[![Python versions](https://img.shields.io/pypi/pyversions/whatsapp-cloud-api?logo=python&logoColor=white)](https://pypi.org/project/whatsapp-cloud-api/)
+[![Downloads](https://static.pepy.tech/badge/whatsapp-cloud-api/month)](https://pepy.tech/project/whatsapp-cloud-api)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/gshubham533/whatsapp-cloud-api/blob/main/LICENSE)
+[![Typed](https://img.shields.io/badge/typing-typed-informational)](https://peps.python.org/pep-0561/)
+
+[![GitHub stars](https://img.shields.io/github/stars/gshubham533/whatsapp-cloud-api?style=social)](https://github.com/gshubham533/whatsapp-cloud-api/stargazers)
+[![GitHub forks](https://img.shields.io/github/forks/gshubham533/whatsapp-cloud-api?style=social)](https://github.com/gshubham533/whatsapp-cloud-api/network/members)
+[![GitHub issues](https://img.shields.io/github/issues/gshubham533/whatsapp-cloud-api)](https://github.com/gshubham533/whatsapp-cloud-api/issues)
+[![Last commit](https://img.shields.io/github/last-commit/gshubham533/whatsapp-cloud-api)](https://github.com/gshubham533/whatsapp-cloud-api/commits/main)
+
+[Quick start](#-quick-start) ·
+[Sending messages](#sending-messages) ·
+[Webhooks](#receiving-messages-webhooks) ·
+[AI agents](#using-with-ai-agents) ·
+[Examples](#-examples) ·
+[Contributing](#-contributing) ·
+[Report a bug](https://github.com/gshubham533/whatsapp-cloud-api/issues/new)
+
+</div>
+
+---
+
+## ✨ Why whatsapp-cloud-api?
+
+| Feature | What you get |
+|---|---|
+| 📨 **Every message type** | Text, media, location, contacts, reactions, templates (incl. carousels), reply buttons, lists, link buttons, location requests and Flows |
+| ✅ **Validated before sending** | WhatsApp's limits (button titles, list sizes, text length) are checked locally, with readable errors |
+| 🪝 **Webhooks made easy** | Subscription handshake, signature checks, and parsing into typed events, with no framework lock-in |
+| 🖼️ **Media** | Upload, download and delete, from files or bytes |
+| 🏢 **Business management** | Templates, business profile, phone numbers |
+| 🤖 **AI-agent ready** | One tool schema for Claude/OpenAI, model-fixable errors, 24-hour-window enforcement, and incoming messages as LLM content |
+
+<details>
+<summary><b>📚 Table of contents</b></summary>
+
+- [Installation](#-installation)
+- [Quick start](#-quick-start)
+  - [Error handling](#error-handling)
+- [Sending messages](#sending-messages)
+  - [One method for every type: `send()`](#one-method-for-every-type-send)
+  - [Convenience methods](#convenience-methods)
+  - [Templates](#templates)
+- [Receiving messages (webhooks)](#receiving-messages-webhooks)
+- [Media](#media)
+- [Business management](#business-management)
+- [Using with AI agents](#using-with-ai-agents)
+- [Examples](#-examples)
+- [Development](#-development)
+- [Contributing](#-contributing)
+- [Contributors](#-contributors)
+- [Star history](#-star-history)
+- [License](#-license)
+
+</details>
+
+## 📦 Installation
 
 ```bash
 pip install whatsapp-cloud-api
@@ -14,7 +71,7 @@ pip install whatsapp-cloud-api
 
 Requires Python 3.9+.
 
-## Quick start
+## 🚀 Quick start
 
 ```python
 from whatsapp_cloud_api import WhatsApp
@@ -223,20 +280,52 @@ for block in response.content:
 
 `InMemoryStore` is process-local. For production, implement `get_last_inbound(wa_id)` and `set_last_inbound(wa_id, ts)` on top of Redis or your database.
 
-## Development
+## 🧩 Examples
+
+| Example | What it shows |
+|---|---|
+| [claude_agent_loop.py](https://github.com/gshubham533/whatsapp-cloud-api/blob/main/examples/claude_agent_loop.py) | A full AI agent: webhook in, Claude picks the message type, tool results go back to Claude |
+| [fastapi_webhook.py](https://github.com/gshubham533/whatsapp-cloud-api/blob/main/examples/fastapi_webhook.py) | Webhook verification and message handling with FastAPI |
+| [flask_webhook.py](https://github.com/gshubham533/whatsapp-cloud-api/blob/main/examples/flask_webhook.py) | The same webhook with Flask |
+
+## 🛠️ Development
 
 ```bash
+git clone https://github.com/gshubham533/whatsapp-cloud-api.git
+cd whatsapp-cloud-api
 pip install -e ".[dev]"
 pytest
 ```
 
-## Contributing
+## 🤝 Contributing
 
-To contribute or report an issue, open a pull request or an issue on the [GitHub repository](https://github.com/Circuit-Minds/whatsapp-cloud-api).
+Contributions are welcome: bug reports, features, docs and examples. Read the [contributing guide](https://github.com/gshubham533/whatsapp-cloud-api/blob/main/CONTRIBUTING.md) to get started, or pick up a [good first issue](https://github.com/gshubham533/whatsapp-cloud-api/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22).
 
-## License
+## 👥 Contributors
 
-Released under the [MIT License](LICENSE).
+<a href="https://github.com/gshubham533/whatsapp-cloud-api/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=gshubham533/whatsapp-cloud-api" alt="Contributors" />
+</a>
+
+## 📈 Star history
+
+<a href="https://star-history.com/#gshubham533/whatsapp-cloud-api&Date">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=gshubham533/whatsapp-cloud-api&type=Date&theme=dark" />
+    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=gshubham533/whatsapp-cloud-api&type=Date" />
+    <img alt="Star history chart" src="https://api.star-history.com/svg?repos=gshubham533/whatsapp-cloud-api&type=Date" />
+  </picture>
+</a>
+
+<div align="center">
+
+**If this project saves you time, please give it a ⭐ on [GitHub](https://github.com/gshubham533/whatsapp-cloud-api). It helps others find it.**
+
+</div>
+
+## 📄 License
+
+Released under the [MIT License](https://github.com/gshubham533/whatsapp-cloud-api/blob/main/LICENSE).
 
 ## Disclaimer
 
